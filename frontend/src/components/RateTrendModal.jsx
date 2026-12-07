@@ -530,7 +530,7 @@ export const RateTrendModal = ({ isOpen, onClose, rateKey = 'bcv', item = {} }) 
                 fontWeight: 800,
                 color: mixRates ? '#FFD700' : '#cbd5e1'
               }}>
-                Mezclar Tasas
+                Comparar Tasas
               </span>
             </label>
           </div>

@@ -142,6 +142,8 @@ export const HeroRates = ({ rates, onSelectRateForConverter, onRefresh }) => {
             borderColor="rgba(0, 245, 155, 0.35)"
             onSelect={() => onSelectRateForConverter('bcv')}
             onOpenTrend={handleOpenTrendModal}
+            historyDownloadUrl="/Tasas_BCV_2017_2026.xlsx"
+            historyDownloadName="Tasas_BCV_2017_2026.xlsx"
           />
 
           {/* TARJETA 2: EURO (€) BCV */}

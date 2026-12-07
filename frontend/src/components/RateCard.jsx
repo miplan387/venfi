@@ -18,7 +18,9 @@ export const RateCard = ({
   glowColor = 'rgba(0, 245, 155, 0.2)',
   borderColor = 'rgba(0, 245, 155, 0.35)',
   onSelect,
-  onOpenTrend
+  onOpenTrend,
+  historyDownloadUrl,
+  historyDownloadName
 }) => {
   if (!item) return null;
 
@@ -207,6 +209,46 @@ export const RateCard = ({
           Calcular <ArrowUpRight size={13} />
         </span>
       </div>
+
+      {/* Botón Descargar Histórico (solo si se proporciona URL) */}
+      {historyDownloadUrl && (
+        <div style={{ marginTop: '0.65rem' }}>
+          <a
+            href={historyDownloadUrl}
+            download={historyDownloadName || true}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              background: 'rgba(251, 191, 36, 0.08)',
+              border: '1px solid rgba(251, 191, 36, 0.3)',
+              color: '#fbbf24',
+              padding: '0.4rem 0.75rem',
+              borderRadius: '8px',
+              fontSize: '0.76rem',
+              fontWeight: 700,
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.4rem',
+              transition: 'all 0.2s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(251, 191, 36, 0.18)';
+              e.currentTarget.style.borderColor = 'rgba(251, 191, 36, 0.65)';
+              e.currentTarget.style.color = '#fde047';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(251, 191, 36, 0.08)';
+              e.currentTarget.style.borderColor = 'rgba(251, 191, 36, 0.3)';
+              e.currentTarget.style.color = '#fbbf24';
+            }}
+            title="Descargar archivo Excel con el histórico del Dólar BCV (2017 - 2026)"
+          >
+            📥 Descargar Histórico
+          </a>
+        </div>
+      )}
     </div>
   );
 };
