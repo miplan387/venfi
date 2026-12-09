@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { apiUrl } from './config/api';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Header } from './components/Header';
@@ -81,8 +81,15 @@ export function AppContent() {
     }
   };
 
+  const lastRatesFetchRef = useRef(0);
+
   // Sincronizar tasas reales (Backend con Bypass Directo a DolarAPI en el Navegador)
-  const fetchLiveRates = async () => {
+  const fetchLiveRates = async (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastRatesFetchRef.current < 3000) {
+      return;
+    }
+    lastRatesFetchRef.current = now;
     let successFromBackend = false;
 
     // 1. Intentar consultar el Backend de Venfidata
@@ -231,9 +238,28 @@ export function AppContent() {
   };
 
   useEffect(() => {
-    fetchLiveRates();
-    const interval = setInterval(fetchLiveRates, 60000); // 60s TTL sync
-    return () => clearInterval(interval);
+    fetchLiveRates(true);
+    const interval = setInterval(() => fetchLiveRates(true), 60000); // 60s TTL sync
+
+    // Page Visibility API: fuerza actualización inmediata al volver a la pestaña o desbloquear el móvil
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchLiveRates();
+      }
+    };
+
+    const handleFocus = () => {
+      fetchLiveRates();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, []);
 
   // Manejar click tracking para slots del ranking
@@ -343,7 +369,7 @@ export function AppContent() {
           <HeroRates 
             rates={rates} 
             onSelectRateForConverter={handleSelectRateForConverter}
-            onRefresh={fetchLiveRates}
+            onRefresh={() => fetchLiveRates(true)}
           />
 
           {/* Convertidor Interactivo y Asistente de Vuelto */}

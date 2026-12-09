@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { RateCard } from './RateCard';
 import { RateTrendModal } from './RateTrendModal';
+import { BcvHistoryModal } from './BcvHistoryModal';
 import Brechas from './Brechas';
 
 export const HeroRates = ({ rates, onSelectRateForConverter, onRefresh }) => {
@@ -20,9 +21,15 @@ export const HeroRates = ({ rates, onSelectRateForConverter, onRefresh }) => {
   const [selectedTrendRateKey, setSelectedTrendRateKey] = useState('bcv');
   const [selectedTrendRateItem, setSelectedTrendRateItem] = useState({});
 
-  // Cerrar el modal al navegar entre secciones o recibir evento global
+  // Estado del Modal de Histórico BCV (Filtro por fechas y CSV)
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+
+  // Cerrar los modales al navegar entre secciones o recibir evento global
   useEffect(() => {
-    const handleClose = () => setTrendModalOpen(false);
+    const handleClose = () => {
+      setTrendModalOpen(false);
+      setHistoryModalOpen(false);
+    };
     window.addEventListener('close-trend-modal', handleClose);
     return () => window.removeEventListener('close-trend-modal', handleClose);
   }, []);
@@ -142,6 +149,7 @@ export const HeroRates = ({ rates, onSelectRateForConverter, onRefresh }) => {
             borderColor="rgba(0, 245, 155, 0.35)"
             onSelect={() => onSelectRateForConverter('bcv')}
             onOpenTrend={handleOpenTrendModal}
+            onOpenHistory={() => setHistoryModalOpen(true)}
             historyDownloadUrl="/Tasas_BCV_2017_2026.xlsx"
             historyDownloadName="Tasas_BCV_2017_2026.xlsx"
           />
@@ -314,6 +322,12 @@ export const HeroRates = ({ rates, onSelectRateForConverter, onRefresh }) => {
           onClose={() => setTrendModalOpen(false)}
           rateKey={selectedTrendRateKey}
           item={selectedTrendRateItem}
+        />
+
+        {/* MODAL DE HISTÓRICO BCV CON FILTRO POR FECHAS, COPIAR Y CSV */}
+        <BcvHistoryModal
+          isOpen={historyModalOpen}
+          onClose={() => setHistoryModalOpen(false)}
         />
       </div>
     </section>
