@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Calendar,
@@ -223,20 +224,20 @@ export const BcvHistoryModal = ({ isOpen, onClose }) => {
 
   const visibleRows = filteredRecords.slice(0, visibleLimit);
 
-  return (
+  return createPortal(
     <div
       onClick={onClose}
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 1000,
-        background: 'rgba(2, 6, 23, 0.82)',
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
+        zIndex: 99999,
+        background: 'rgba(2, 6, 23, 0.84)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '1rem'
+        padding: '1.25rem'
       }}
     >
       <div
@@ -246,13 +247,14 @@ export const BcvHistoryModal = ({ isOpen, onClose }) => {
           width: '100%',
           maxWidth: '860px',
           maxHeight: '90vh',
+          overflowY: 'auto',
+          marginTop: '20px',
           display: 'flex',
           flexDirection: 'column',
-          background: 'linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(6, 10, 18, 0.98) 100%)',
-          border: '1px solid rgba(251, 191, 36, 0.35)',
+          background: 'linear-gradient(155deg, rgba(15, 23, 42, 0.97) 0%, rgba(6, 10, 18, 0.99) 100%)',
+          border: '1.5px solid rgba(251, 191, 36, 0.45)',
           borderRadius: '20px',
-          boxShadow: '0 25px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(251, 191, 36, 0.12)',
-          overflow: 'hidden'
+          boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(251, 191, 36, 0.18)'
         }}
       >
         {/* HEADER */}
@@ -262,7 +264,8 @@ export const BcvHistoryModal = ({ isOpen, onClose }) => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '1rem'
+          gap: '1rem',
+          flexShrink: 0
         }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -287,23 +290,42 @@ export const BcvHistoryModal = ({ isOpen, onClose }) => {
             </h2>
           </div>
 
+          {/* BOTÓN SUPERIOR DE CERRAR RESALTADO (AMARILLO DORADO) */}
           <button
+            type="button"
             onClick={onClose}
             aria-label="Cerrar modal"
+            title="Cerrar ventana (Esc)"
+            className="text-yellow-400 bg-yellow-500/20 hover:bg-yellow-500/40 border border-yellow-500/50 rounded-xl p-2 transition-all duration-200 shadow-lg shadow-yellow-500/20"
             style={{
-              background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              color: '#cbd5e1',
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
+              background: 'rgba(255, 215, 0, 0.18)',
+              border: '1.5px solid rgba(255, 215, 0, 0.65)',
+              color: '#FFD700',
+              borderRadius: '12px',
+              width: '38px',
+              height: '38px',
+              cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer'
+              flexShrink: 0,
+              boxShadow: '0 0 16px rgba(255, 215, 0, 0.35)',
+              transition: 'all 0.2s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 215, 0, 0.4)';
+              e.currentTarget.style.color = '#ffffff';
+              e.currentTarget.style.boxShadow = '0 0 25px rgba(255, 215, 0, 0.7)';
+              e.currentTarget.style.transform = 'scale(1.08)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 215, 0, 0.18)';
+              e.currentTarget.style.color = '#FFD700';
+              e.currentTarget.style.boxShadow = '0 0 16px rgba(255, 215, 0, 0.35)';
+              e.currentTarget.style.transform = 'scale(1)';
             }}
           >
-            <X size={18} />
+            <X size={22} strokeWidth={2.5} />
           </button>
         </div>
 
@@ -622,24 +644,66 @@ export const BcvHistoryModal = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        {/* FOOTER METODOLÓGICO */}
+        {/* FOOTER METODOLÓGICO Y BOTÓN CERRAR */}
         <div style={{
-          padding: '0.75rem 1.5rem',
+          padding: '0.9rem 1.5rem',
           borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          background: 'rgba(6, 10, 18, 0.75)',
+          background: 'rgba(6, 10, 18, 0.85)',
           fontSize: '0.72rem',
           color: 'var(--text-muted)',
           display: 'flex',
+          flexWrap: 'wrap',
           alignItems: 'center',
-          gap: '0.45rem'
+          justifyContent: 'space-between',
+          gap: '0.85rem',
+          flexShrink: 0
         }}>
-          <Info size={13} color="#fbbf24" style={{ flexShrink: 0 }} />
-          <span>
-            Fuente: BCV (Tipo de Cambio de Referencia). Valores expresados en bolívares actuales (Bs.D). Tanto "Copiar Tabla" como "Descargar CSV" exportan el rango filtrado completo.
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flex: '1 1 320px' }}>
+            <Info size={13} color="#fbbf24" style={{ flexShrink: 0 }} />
+            <span>
+              Fuente: BCV (Tipo de Cambio de Referencia). Valores en bolívares actuales (Bs.D). Copiar Tabla y Descargar CSV exportan el rango filtrado completo.
+            </span>
+          </div>
+
+          {/* BOTÓN INFERIOR DE CERRAR */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-6 py-2 rounded-lg font-extrabold text-gray-900 bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 transition-all border border-yellow-300 shadow-lg shadow-yellow-500/30"
+            style={{
+              background: 'linear-gradient(135deg, #facc15 0%, #f59e0b 100%)',
+              color: '#111827',
+              fontWeight: 800,
+              fontSize: '0.86rem',
+              padding: '0.5rem 1.5rem',
+              borderRadius: '10px',
+              border: '1px solid #fde047',
+              cursor: 'pointer',
+              boxShadow: '0 6px 20px rgba(245, 158, 11, 0.35)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              flexShrink: 0,
+              transition: 'all 0.2s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'linear-gradient(135deg, #fde047 0%, #fbbf24 100%)';
+              e.currentTarget.style.boxShadow = '0 8px 25px rgba(251, 191, 36, 0.55)';
+              e.currentTarget.style.transform = 'translateY(-1px)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'linear-gradient(135deg, #facc15 0%, #f59e0b 100%)';
+              e.currentTarget.style.boxShadow = '0 6px 20px rgba(245, 158, 11, 0.35)';
+              e.currentTarget.style.transform = 'none';
+            }}
+          >
+            <span>Cerrar</span>
+            <X size={16} strokeWidth={2.5} />
+          </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
